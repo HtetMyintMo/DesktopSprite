@@ -13,10 +13,18 @@ SCALE_HEIGHT = 250                             # Resize height in pixels (None t
 # ------------------------------------------
 
 
+def get_base_dir():
+    """Return the folder containing the .exe (if frozen) or character.py (if running via Python)."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
 class DesktopCharacter(QLabel):
     def __init__(self):
         super().__init__()
 
+        self.base_dir = get_base_dir()
         self.poses = []
         self.pose_names = []
         self.load_poses()
@@ -47,8 +55,10 @@ class DesktopCharacter(QLabel):
         self.show()
 
     def load_poses(self):
+        sprites_root = os.path.join(self.base_dir, SPRITES_DIR)
+
         for folder in POSE_FOLDERS:
-            folder_path = os.path.join(SPRITES_DIR, folder)
+            folder_path = os.path.join(sprites_root, folder)
             if not os.path.isdir(folder_path):
                 print(f"Skipping missing folder: {folder_path}")
                 continue
